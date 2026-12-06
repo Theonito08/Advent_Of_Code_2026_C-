@@ -33,6 +33,25 @@ Requires .NET 8 or newer, with `AllowUnsafeBlocks` enabled in the `.csproj`:
   <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 </PropertyGroup>
 ```
+---
+
+## Day 4
+
+[Puzzle](https://adventofcode.com/2026/day/1) · Dusty Shed: find the most and least common IDs in a list of container labels.
+
+- Part 1: count every ID, take the three most frequent, multiply them
+- Part 2: same counts, take the three least frequent, multiply them
+
+<details>
+<summary>Show code</summary>
+
+```csharp
+
+```
+
+</details>
+
+[↑ Back to index](#index)
 
 ---
 
