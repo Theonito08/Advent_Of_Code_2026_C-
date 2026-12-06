@@ -85,7 +85,7 @@ static unsafe class mw {
 		Console.WriteLine($"Part 1: {s1}");
 
 		seen[0] =true;
-		while (head < tail)
+		while (head < tail) /* breadth first search imp */
 			for (i =0, h =head++; i <n; i++) {
 				v =q[h];
 				r =apply(m +4 *i, v);
