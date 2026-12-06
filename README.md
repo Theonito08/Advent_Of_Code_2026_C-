@@ -244,7 +244,7 @@ static unsafe class Day06 {
 
 		i32[] names =new i32[ids.Count]; /* id -> node number */
 		foreach (KeyValuePair<i32,i32> entry in ids) names[entry.Value] =entry.Key; /* invert */
-		/* probs should just use var atp*/
+		/* <NR># probs should just use var atp*/
 
 		i32 //:
 			node_count = names.Length,
