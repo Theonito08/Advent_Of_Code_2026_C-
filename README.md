@@ -1,7 +1,52 @@
-# Advent-Of-Code-2026-C-
-my advent of code solutions for 2026 writen in c#
+# Advent of Code 2026 in C#
+
+My [Advent of Code 2026](https://adventofcode.com/2026) solutions, written in C#.
+
+branchless where possible, using `stackalloc`, bitmaps and bit twiddling.
+Expect `unsafe` code and very dense formatting.
+
+> `<NR>#` comment is not fully relevant to code
+
+## Index
+
+| Day | Status |
+|---|---|
+| Day 1 | todo |
+| Day 2 | todo |
+| Day 3 | todo |
+| Day 4 | todo |
+| [Day 5](#day-5) | ⭐⭐ |
+| [Day 6](#day-6) | ⭐⭐ |
+| Day 7 | todo |
+| Day 8 | todo |
+| Day 9 | todo |
+| Day 10 | todo |
+| Day 11 | todo |
+| Day 12 | todo |
+
+## Running
+
+Requires .NET 8 or newer, with `AllowUnsafeBlocks` enabled in the `.csproj`:
+
+```xml
+<PropertyGroup>
+  <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+</PropertyGroup>
+```
+
+---
+
 ## Day 5
-```c#
+
+[Puzzle](https://adventofcode.com/2026/day/5) · Rhythmic Factory: find every number a "fancy microwave" can reach from its buttons.
+
+- Part 1: expand all 3-press sequences into one buffer, sort, sum the distinct values
+- Part 2: breadth-first search over values up to 4 digits, tracked with a bitmap
+
+<details>
+<summary>Show code</summary>
+
+```csharp
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices.Marshalling;
@@ -15,7 +60,7 @@ using i32 = System.Int32;
 using i64 = System.Int64;
 
 unsafe readonly struct bitmap(u64 *w) {
-	public bool this[u32 i] {// bitmap over a call-prov stackalloc u64; bl
+	public bool this[u32 i] {// bitmap over a call-prov stackalloc u64
 		get => (w[i >>6] >>(i32)(i &63) &1) !=0;
 		set => w[i >>6] =w[i >>6] &~(1UL <<(i32)(i &63)) |mw.b2u(value) <<(i32)(i &63);
 	}
@@ -101,8 +146,24 @@ static unsafe class mw {
 	}
 }
 ```
+
+</details>
+
+[↑ Back to index](#index)
+
+---
+
 ## Day 6
-```c#
+
+[Puzzle](https://adventofcode.com/2026/day/6) · Obscured Airfield: rebuild a tangled grid of lights from their wire connections.
+
+- Part 1: walk the border, fill the interior from shared neighbours, take the middle light
+- Part 2: orient the grid using lights 1, 2 and 3, then find light 2026 with Cramer's rule
+
+<details>
+<summary>Show code</summary>
+
+```csharp
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -135,7 +196,7 @@ static unsafe class Day06 {
 	/* insert v into u area; unless already present */
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	static void add_edge(i32* adj, i32* deg, i32 u, i32 v) {
-		i32 row =u <<2, tmp_deg =deg[u], /* <NR>#kinda fuck with this formatting */
+		i32 row =u <<2, tmp_deg =deg[u], /* <NR># happy with this formatting */
 		at =row +Math.Min(tmp_deg, 3), /* row = first slot of u; at = write slot (clamped); if v is duplicate dup =-1 */
 		dup =-(mw.b2i(adj[row] ==v) |mw.b2i(adj[row +1] ==v) |mw.b2i(adj[row +2] ==v) |mw.b2i(adj[row +3] ==v));
 
@@ -201,7 +262,7 @@ static unsafe class Day06 {
 		deg[node_count] =4;
 		seen[(u32)node_count] =true;
 
-		for (i32 i =0; i <edge_list.Count; i++) /* gonna 2 line this smtp*/
+		for (i32 i =0; i <edge_list.Count; i++) /* gonna 2 line this smth*/
 			add_edge(adj, deg, edge_list[i], edge_list[i ^1]); /* i^1 is pair partner */
 
 
@@ -238,7 +299,7 @@ static unsafe class Day06 {
 			det =u_x *v_y -u_y *v_x, /* 2x2 determinant of (u, v) */
 			n_u =w_x *v_y -w_y *v_x, n_v =u_x *w_y -u_y *w_x; /* k_u = n_u/val, k_v = n_v/val */
 			/* <NR># cramer's rule https://en.wikipedia.org/wiki/Cramer%27s_rule */
-		/* <NR># this is some good shit */
+		/* <NR># this is some good stuff */
 
 		Console.WriteLine //:
 			($"day_6\nPart 1 : {names[grid[last /2 *side +last /2]]}" +
@@ -247,3 +308,7 @@ static unsafe class Day06 {
 	}
 }
 ```
+
+</details>
+
+[↑ Back to index](#index)
