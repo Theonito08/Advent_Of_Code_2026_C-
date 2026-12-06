@@ -11,7 +11,7 @@ Expect `unsafe` code and very dense formatting.
 
 | Day | Status |
 |---|---|
-| Day 1 | todo |
+| [Day 1](#day-1) | ⭐⭐ |
 | Day 2 | todo |
 | Day 3 | todo |
 | Day 4 | todo |
@@ -35,7 +35,7 @@ Requires .NET 8 or newer, with `AllowUnsafeBlocks` enabled in the `.csproj`:
 ```
 ---
 
-## Day 4
+## Day 1
 
 [Puzzle](https://adventofcode.com/2026/day/1) · Dusty Shed: find the most and least common IDs in a list of container labels.
 
@@ -46,7 +46,62 @@ Requires .NET 8 or newer, with `AllowUnsafeBlocks` enabled in the `.csproj`:
 <summary>Show code</summary>
 
 ```csharp
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Runtime.CompilerServices;
 
+using u8 = byte;
+using u16 = System.UInt16;
+using u32 = System.UInt32;
+using u64 = System.UInt64;
+using i8 = sbyte;
+using i16 = System.Int16;
+using i32 = System.Int32;
+using i64 = System.Int64;
+
+static class mw {
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static i32 b2i(bool b) => Unsafe.As<bool, u8>(ref b);
+}
+
+static unsafe class Day01 {
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	static void push(i32 *c, i32 *id, i32 vc, i32 vi) { /* keep 3 greatest counts sorted descending */
+		for (i32 k =0; k <3; k++) {
+			i32 m =-mw.b2i(vc >c[k]), tc =c[k], ti =id[k]; /* m =-1 if value beats k[x] */
+			c[k] =vc &m |tc &~m;    vc =tc &m |vc &~m;
+			/* ^basically branchless m ? vc : tc*/
+			/* c[0,1,2] takes highest */
+			id[k] =vi &m |ti &~m;   vi =ti &m |vi &~m;
+			
+		}
+	}
+
+	static void Main() {
+		Dictionary<i32, i32> counts =new(); /* id -> occurrences */
+
+		foreach (string line in File.ReadLines("day_1.txt")) {
+			i32 v =i32.Parse(line);
+			counts[v] =counts.GetValueOrDefault(v) +1;
+		}
+		i32 *//:
+			top_c =stackalloc i32[3], 
+			top_id =stackalloc i32[3],
+			bot_c =stackalloc i32[3], 
+			bot_id =stackalloc i32[3];
+		new Span<i32>(top_c, 3).Fill(i32.MinValue);
+		new Span<i32>(bot_c, 3).Fill(i32.MinValue);
+
+		foreach (KeyValuePair<i32, i32> e in counts) {
+			push(top_c, top_id, e.Value, e.Key);  /* most common */
+			push(bot_c, bot_id, -e.Value, e.Key); /* negated count: least common becomes largest */
+		}
+		Console.WriteLine
+			($"Part 1: {(i64)top_id[0] *top_id[1] *top_id[2]}\n"+
+			$"Part 2: {(i64)bot_id[0] * bot_id[1] * bot_id[2]}");
+	}
+}
 ```
 
 </details>
