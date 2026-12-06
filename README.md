@@ -339,7 +339,6 @@ static unsafe class Day06 {
 		for (i32 i =0; i <edge_list.Count; i++) /* gonna 2 line this smth*/
 			add_edge(adj, deg, edge_list[i], edge_list[i ^1]); /* i^1 is pair partner */
 
-
 		i32 cur = 0;
 		/* border walk */
 		for (i32 i =node_count -1; i >=0; i--)
