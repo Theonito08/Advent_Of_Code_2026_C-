@@ -99,7 +99,7 @@ static unsafe class mw {
 	}
 
 	static void Main() {
-		string[] t = "[*9] [7] [0->2] [*6] [9] [oct] [bksp] [1->9] [/3]".Split(' ');
+		string[] t = "/* removed puzzle input */".Split(' ');
 		u32 n =(u32)t.Length, cnt =1, lo =0, head =0, tail =1;
 		u32 i, h;
 		u64 *m = stackalloc u64[(i32)n *4];
