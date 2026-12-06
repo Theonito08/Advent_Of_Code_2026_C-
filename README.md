@@ -101,3 +101,149 @@ static unsafe class mw {
 	}
 }
 ```
+## Day 6
+```c#
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Runtime.CompilerServices;
+
+using u8 = byte;
+using u16 = System.UInt16;
+using u32 = System.UInt32;
+using u64 = System.UInt64;
+using i8 = sbyte;
+using i16 = System.Int16;
+using i32 = System.Int32;
+using i64 = System.Int64;
+
+static class mw {
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static u64 b2u(bool b) => Unsafe.As<bool, u8>(ref b);
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static i32 b2i(bool b) => Unsafe.As<bool, u8>(ref b);
+}
+
+unsafe readonly struct bitmap(u64* w) {
+	public bool this[u32 i] {
+		get => (w[i >>6] >>(i32)(i &63) &1) !=0;
+		set => w[i >>6] =w[i >>6] &~(1UL <<(i32)(i &63)) |mw.b2u(value) <<(i32)(i &63);
+	}
+}
+
+static unsafe class Day06 {
+	/* insert v into u area; unless already present */
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	static void add_edge(i32* adj, i32* deg, i32 u, i32 v) {
+		i32 row =u <<2, tmp_deg =deg[u], /* <NR>#kinda fuck with this formatting */
+		at =row +Math.Min(tmp_deg, 3), /* row = first slot of u; at = write slot (clamped); if v is duplicate dup =-1 */
+		dup =-(mw.b2i(adj[row] ==v) |mw.b2i(adj[row +1] ==v) |mw.b2i(adj[row +2] ==v) |mw.b2i(adj[row +3] ==v));
+
+		adj[at] =adj[at] &dup |v &~dup; deg[u] =tmp_deg +1 +dup; /* keep the old value on tmp, otherwise str v */
+	}
+
+	/* lowest slot prio */
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	static i32 next_border(i32 *slots, i32 *deg, bitmap seen) {
+		i32 r =0; /* node id */
+		for (i32 k =3; k >=0; k--) {
+			i32 n =slots[k];
+			r ^=(r ^n) &-(1 -mw.b2i(seen[(u32)n]) &mw.b2i(deg[n] <4));
+		} /* take n if unseen and on the border; else r */
+		return r;
+	}
+
+	/* interior node is a neighbour of a_slots and b_slots */
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	static i32 interior_node(i32 *a_slots, i32 *b_slots, bitmap seen) {
+		i32 r =0; /* result node */
+		for (i32 k =0; k <4; k++) {
+			i32 n =a_slots[k];
+			/* 1 if n is also a neighbour of b */
+			i32 in_b =mw.b2i(n ==b_slots[0]) |mw.b2i(n ==b_slots[1]) |mw.b2i(n ==b_slots[2]) |mw.b2i(n ==b_slots[3]);
+			r |=n &-(in_b &1 -mw.b2i(seen[(u32)n])); /* keeping n if shared + unseen */
+		}
+		return r;
+	}
+
+	static void Main() {
+		/* parse node nums -> ids */
+		Dictionary<i32, i32> ids = new(); /* node number -> id */
+		List<i32> edge_list = new(); /* (a,b) pairs */
+		i32 get_id(i32 v) => ids.TryGetValue(v, out i32 i) ? i : ids[v] =ids.Count;
+
+		foreach (string line in File.ReadLines("day_6.txt")) {
+			i32[] n =Array.ConvertAll(line.Split('-', ','), i32.Parse);
+			i32 src =get_id(n[0]);
+			for (i32 k =1; k <n.Length; k++) {
+				edge_list.Add(src);
+				edge_list.Add(get_id(n[k]));
+			} /* 1 edge / target */
+		}
+
+		i32[] names =new i32[ids.Count]; /* id -> node number */
+		foreach (KeyValuePair<i32,i32> entry in ids) names[entry.Value] =entry.Key; /* invert */
+		/* probs should just use var atp*/
+
+		i32 //:
+			node_count = names.Length,
+			p_node_count = node_count +1,
+			side =(i32)Math.Round(Math.Sqrt(node_count)),
+			last = side -1;
+		i32 *//:
+			adj =stackalloc i32[p_node_count *4],
+			deg =stackalloc i32[p_node_count],
+			pos = stackalloc i32[p_node_count],
+			grid = stackalloc i32[node_count];
+		u64 *bm =stackalloc u64[node_count +64 >>6]; /* bitmap call-prov */
+		bitmap seen = new(bm);
+		new Span<i32>(adj, p_node_count *4).Fill(node_count); /* every slot init as senti */
+		deg[node_count] =4;
+		seen[(u32)node_count] =true;
+
+		for (i32 i =0; i <edge_list.Count; i++) /* gonna 2 line this smtp*/
+			add_edge(adj, deg, edge_list[i], edge_list[i ^1]); /* i^1 is pair partner */
+
+
+		i32 cur = 0;
+		/* border walk */
+		for (i32 i =node_count -1; i >=0; i--)
+			cur ^=(cur ^i) &-mw.b2i(deg[i] ==2); /* find lowest node with a corner */
+		i32 cell =0, dx =0, dy =-1; /* first corner turns to (1,0) */
+
+		for (i32 step =0; step <4 *last; step++) { /* border side x side grid has 4*(side-1) nodes */
+			grid[cell] =cur; pos[cur] =cell;
+			   seen[(u32)cur] =true;
+
+			   i32 turn =-mw.b2i(deg[cur] ==2), tmp_dx = dx; /* turn =-1 on corner; old_dx for the swap */
+			   dx =dx &~turn |-dy &turn;
+			   dy =dy &~turn |tmp_dx &turn; /* (dx,dy) =(-dy,dx) : left turn */
+			   cell +=dy *side +dx; cur =next_border(adj +(cur <<2), deg, seen); /* move cursor cell + get border node */
+		}
+		/* left and below always placed */
+		for (i32 y =1; y <last; y++) for (i32 x = 1; x <last; x++) {
+			i32 q =y *side +x;
+			/* node =unseen neighbour of -x and -y */
+			i32 node =interior_node(adj +(grid[q -1] <<2), adj +(grid[q -side] <<2), seen);
+			grid[q] =node; pos[node] =q;
+			seen[(u32)node] =true;
+		}
+
+		/* convert node position in the reconstructed grid */
+		i32 cell_1 =pos[ids[1]], cell_2 =pos[ids[2]], cell_3 =pos[ids[3]], cell_q =pos[ids[2026]];
+		i32 //: /* <NR># 𓆉 <- turtle says "funky formating" */
+			u_x =cell_2 %side -cell_1 %side, u_y =cell_2 /side -cell_1 /side, /* 1 -> 2 */ // GVAs
+			v_x =cell_3 %side -cell_1 %side, v_y =cell_3 /side -cell_1 /side, /* 1 -> 3 */
+			w_x =cell_q %side -cell_1 %side, w_y =cell_q /side -cell_1 /side, /* 1 -> target */
+			det =u_x *v_y -u_y *v_x, /* 2x2 determinant of (u, v) */
+			n_u =w_x *v_y -w_y *v_x, n_v =u_x *w_y -u_y *w_x; /* k_u = n_u/val, k_v = n_v/val */
+			/* <NR># cramer's rule https://en.wikipedia.org/wiki/Cramer%27s_rule */
+		/* <NR># this is some good shit */
+
+		Console.WriteLine //:
+			($"day_6\nPart 1 : {names[grid[last /2 *side +last /2]]}" +
+			$"\nPart 2 : {Math.Round(47 +(-18 *n_u +9 *n_v) /(float)det)},{Math.Round(30 +(29 *n_u +5 *n_v) /(float)det)}");
+		/* Q1 + (n_u*(Q2-Q1) + n_v*(Q3-Q1)) / val */
+	}
+}
+```
