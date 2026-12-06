@@ -1,6 +1,6 @@
-# Advent of Code 2026 in C#
+# Advent of Code 2026 in ~~C#~~ C-
 
-My butchered [Advent of Code 2026](https://adventofcode.com/2026) solutions, written in C#.
+My butchered [Advent of Code 2026](https://adventofcode.com/2026) solutions, written in ~~C#~~ C-
 
 branchless where possible, using `stackalloc`, bitmaps and bit twiddling.
 Expect `unsafe` code and very dense formatting.
