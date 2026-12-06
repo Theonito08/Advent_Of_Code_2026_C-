@@ -1,6 +1,6 @@
 # Advent of Code 2026 in C#
 
-My [Advent of Code 2026](https://adventofcode.com/2026) solutions, written in C#.
+My butchered [Advent of Code 2026](https://adventofcode.com/2026) solutions, written in C#.
 
 branchless where possible, using `stackalloc`, bitmaps and bit twiddling.
 Expect `unsafe` code and very dense formatting.
@@ -71,7 +71,7 @@ static unsafe class Day01 {
 		for (i32 k =0; k <3; k++) {
 			i32 m =-mw.b2i(vc >c[k]), tc =c[k], ti =id[k]; /* m =-1 if value beats k[x] */
 			c[k] =vc &m |tc &~m;    vc =tc &m |vc &~m;
-			/* ^basically branchless m ? vc : tc*/
+			/* ^branchless m ? vc : tc*/
 			/* c[0,1,2] takes highest */
 			id[k] =vi &m |ti &~m;   vi =ti &m |vi &~m;
 			
