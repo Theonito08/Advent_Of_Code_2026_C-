@@ -414,6 +414,7 @@ using i8 = sbyte;
 using i16 = System.Int16;
 using i32 = System.Int32;
 using i64 = System.Int64;
+using pl = nuint;
 
 static class mw {
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -442,80 +443,127 @@ static unsafe class Day07 {
 		Dictionary<string, i32> ids =new(); /* name -> id */
 		i32 get_id(string s) => ids.TryGetValue(s, out i32 i) ? i : ids[s] =ids.Count;
 
-		foreach (string[] t in T) foreach (string s in t) if (char.IsUpper(s[0])) get_id(s); /* names are the capitalised tokens */
+		foreach (string[] t in T) foreach (string s in t) if (char.IsUpper(s[0])) get_id(s); /* gets names*/
 		i32 n =ids.Count, L =T.Length, R =0, m =0;
 		i32 *//:
-			p_ =stackalloc i32[n], col =stackalloc i32[n], root =stackalloc i32[n +1], /* union-find, root -> column, column -> root */
-			ru =stackalloc i32[3 *L], piv =stackalloc i32[L +1]; /* between rules (Z,X,Y), pivot columns */
+			p_ =stackalloc i32[n],
+			col =stackalloc i32[n], /* root -> column, column -> root */
+			root =stackalloc i32[n +1],
+			ru =stackalloc i32[3 *L], /* (Z,X,Y) = pivot columns */
+			piv =stackalloc i32[L +1];
 		i64 *//:
-			px_ =stackalloc i64[n], py_ =stackalloc i64[n], rx_ =stackalloc i64[n], ry_ =stackalloc i64[n];
+			px_ =stackalloc i64[n],
+			py_ =stackalloc i64[n],
+			rx_ =stackalloc i64[n],
+			ry_ =stackalloc i64[n];
 		u64 *bm =stackalloc u64[n +64 >>6];
-		par =p_; px =px_; py =py_; rx =rx_; ry =ry_; known =new(bm);
-		for (i32 i =0; i <n; i++) { par[i] =i; col[i] =-1; }
 
-		/* pass 1: offset lines link two names (Y =X +d); betweens are kept as rules */
+		par =p_;
+		px =px_;
+		py =py_;
+		rx =rx_;
+		ry =ry_;
+		known =new(bm);
+
+		for (i32 i = 0; i < n; i++) {
+			par[i] =i;
+			col[i] =-1;
+		}
+		/* offset lines link names (Y =X +d); between is kept */
 		foreach (string[] t in T) {
 			if (t[2] =="at") continue;
-			if (t[2] =="between") { ru[3 *R] =ids[t[0]]; ru[3 *R +1] =ids[t[3]]; ru[3 *R +2] =ids[t[5]]; R++; continue; }
+
+			if (t[2] == "between") {
+				ru[3 *R] =ids[t[0]];
+				ru[3 *R +1] =ids[t[3]];
+				ru[3 *R +2] =ids[t[5]];
+				R++;
+				continue;
+			}
 			string[] c =t[2].Split(',');
-			i32 a =find(ids[t[0]], out i64 yx, out i64 yy), b =find(ids[t[4]], out i64 xx, out i64 xy);
-			i64 k =-(i64)mw.b2u(a !=b); /* same group: write 0 over a root's own 0 offset */
-			par[a] =b; px[a] =xx +i64.Parse(c[0]) -yx &k; py[a] =xy +i64.Parse(c[1]) -yy &k;
+			i32 //:
+				a =find(ids[t[0]], out i64 yx, out i64 yy),
+				b =find(ids[t[4]], out i64 xx, out i64 xy);
+
+			i64 k =-(i64)mw.b2u(a !=b); /* write 0 over a root 0 offset */
+			par[a] =b;
+			px[a] =xx +i64.Parse(c[0]) -yx &k;
+			py[a] =xy +i64.Parse(c[1]) -yy &k;
 		}
-		/* pass 2: absolute lines pin a whole group, first one wins */
-		foreach (string[] t in T) {
+		foreach (string[] t in T) {	/* absolute lines pin a group, first wins */
 			if (t[2] !="at") continue;
+
 			string[] c =t[3].Split(',');
 			i32 r =find(ids[t[0]], out i64 ox, out i64 oy);
 			i64 k =-(i64)mw.b2u(!known[(u32)r]);
-			rx[r] =i64.Parse(c[0]) -ox &k |rx[r] &~k; ry[r] =i64.Parse(c[1]) -oy &k |ry[r] &~k;
+			rx[r] =i64.Parse(c[0]) -ox &k |rx[r] &~k;
+			ry[r] =i64.Parse(c[1]) -oy &k |ry[r] &~k;
 			known[(u32)r] =true;
 		}
-		/* pass 3: every between is 2Z -X -Y =0 over unpinned roots; Gauss-Jordan */
-		for (i32 j =0; j <3 *R; j++) {
-			i32 r =find(ru[j], out _, out _), nw =mw.b2i(!known[(u32)r]) &mw.b2i(col[r] <0), k =-nw;
-			root[m] =r; col[r] =m &k |col[r] &~k; m +=nw; /* root[m] is overwritten until a new column is taken */
+		/* <NR># V https://en.wikipedia.org/wiki/Gaussian_elimination */
+		for (i32 j =0; j <3 *R; j++) { /* every between is 2Z -X -Y =0 on unpinned roots */
+			i32 //:
+				r =find(ru[j], out _, out _),
+				nw =mw.b2i(!known[(u32)r]) &mw.b2i(col[r] <0),
+				k =-nw;
+			root[m] =r;
+			col[r] =m &k |col[r] &~k;
+			m +=nw; /* root[m] is overwritten till a new column is taken */
 		}
-		i32 W =m +3, rank =0; /* [coefs | rhs x | rhs y | dump column for pinned roots] */
-		double *M =(double *)NativeMemory.AllocZeroed((nuint)((i64)R *W), 8); /* heap: R*W doubles can bust the stack */
-		for (i32 j =0; j <R; j++)
-			for (i32 k =0; k <3; k++) {
-				i32 r =find(ru[3 *j +k], out i64 ox, out i64 oy), kn =mw.b2i(known[(u32)r]);
-				double w =2 -3 *mw.b2i(k >0); /* 2Z -X -Y */
+		i32 W =m +3, rank =0; /* dump column for pinned roots */
+
+		float *M =(float *)NativeMemory.AllocZeroed((pl)((i64)R *W), 4); /* R*W floats are lit too big for stack ;-; */
+		for (i32 j =0; j <R; j++) for (i32 k =0; k <3; k++) {
+				i32 //:
+					r =find(ru[3 *j +k], out i64 ox, out i64 oy),
+					kn =mw.b2i(known[(u32)r]);
+				float w =2 -3 *mw.b2i(k >0); /* 2Z -X -Y */
 				M[j *W +(m +2 &-kn |col[r] &kn -1)] +=w; /* pinned roots go to the dump column */
-				M[j *W +m] -=w *(ox +rx[r]); M[j *W +m +1] -=w *(oy +ry[r]); /* rx,ry are 0 while unpinned */
+				M[j *W +m] -=w *(ox +rx[r]);
+				M[j *W +m +1] -=w *(oy +ry[r]); /* rx,ry are 0 till pinned */
 			}
 		for (i32 c =0; c <m && rank <R; c++) {
 			i32 best =rank;
-			for (i32 r =rank +1; r <R; r++) best =Math.Abs(M[r *W +c]) >Math.Abs(M[best *W +c]) ?r :best;
+			for (i32 r =rank +1; r <R; r++)
+				best =Math.Abs(M[r *W +c]) >Math.Abs(M[best *W +c]) ?r :best;
 			if (Math.Abs(M[best *W +c]) <1e-9) continue;
-			for (i32 k =0; k <W; k++) (M[rank *W +k], M[best *W +k]) =(M[best *W +k], M[rank *W +k]);
-			double pv =M[rank *W +c];
+
+			for (i32 k =0; k <W; k++)
+				(M[rank *W +k], M[best *W +k]) =(M[best *W +k], M[rank *W +k]);
+			float pv =M[rank *W +c];
+
 			for (i32 k =0; k <W; k++) M[rank *W +k] /=pv;
+
 			for (i32 r =0; r <R; r++) {
-				double f =M[r *W +c] *(1 -mw.b2i(r ==rank));
-				for (i32 k =0; k <W; k++) M[r *W +k] -=f *M[rank *W +k];
+				float f =M[r *W +c] *(1 -mw.b2i(r ==rank));
+
+				for (i32 k =0; k <W; k++)
+					M[r *W +k] -=f *M[rank *W +k];
 			}
 			piv[rank++] =c;
 		}
 		for (i32 r =0; r <rank; r++) {
-			double other =0; /* leftover free variables in this row */
+			float other =0; /* leftover free variables here */
 			for (i32 k =0; k <m; k++) other +=Math.Abs(M[r *W +k]) *mw.b2i(k !=piv[r]);
-			i32 ok =mw.b2i(other <1e-9), rt =root[piv[r]]; i64 k2 =-ok;
-			rx[rt] =(i64)Math.Round(M[r *W +m]) &k2 |rx[rt] &~k2; ry[rt] =(i64)Math.Round(M[r *W +m +1]) &k2 |ry[rt] &~k2;
-			known[(u32)rt] =known[(u32)rt] |(ok !=0); /* determined only if no free variable remains */
+			i32 //:
+				yipi =mw.b2i(other <1e-9), /* <NR># Yipppieess */
+				rt =root[piv[r]]; i64 k2 =-yipi;
+			rx[rt] =(i64)Math.Round(M[r *W +m]) &k2 |rx[rt] &~k2;
+			ry[rt] =(i64)Math.Round(M[r *W +m +1]) &k2 |ry[rt] &~k2;
+			known[(u32)rt] =known[(u32)rt] |(yipi !=0); /* determined if no free variable */
 		}
-		NativeMemory.Free(M);
+		NativeMemory.Free(M); /* <NR># Pointers, Assembly, Manage you memory with Malloc and freeeeeee ♫♫♫ */
 
 		string pos(string name) {
 			i32 r =find(ids[name], out i64 ox, out i64 oy);
-			return known[(u32)r] ?$"{rx[r] +ox},{ry[r] +oy}" :"unresolved";
+			return $"{rx[r] +ox},{ry[r] +oy}";
 		}
 		Console.WriteLine
 			($"Part 1: {pos("SHOVEL")}\n"+
 			$"Part 2: {pos("X")}");
 	}
 }
+
 ```
 </details>
 
