@@ -431,7 +431,9 @@ unsafe readonly struct bitmap(u64 *w) {
 }
 
 static unsafe class Day07 {
-	static i32 *par; static i64 *px, py, rx, ry; static bitmap known; /* group root, offset to parent, root abs pos, root pinned */
+	static i32 *par;
+	static i64 *px, py, rx, ry;
+	static bitmap known; /* offset to parent */
 
 	static i32 find(i32 i, out i64 ox, out i64 oy) { /* root + summed offset of i relative to root */
 		for (ox =oy =0; par[i] !=i; i =par[i]) { ox +=px[i]; oy +=py[i]; }
@@ -474,7 +476,7 @@ static unsafe class Day07 {
 			if (t[2] =="at") continue;
 
 			if (t[2] == "between") {
-				ru[3 *R] =ids[t[0]];
+				ru[3 *R]    =ids[t[0]];
 				ru[3 *R +1] =ids[t[3]];
 				ru[3 *R +2] =ids[t[5]];
 				R++;
@@ -519,10 +521,10 @@ static unsafe class Day07 {
 					kn =mw.b2i(known[(u32)r]);
 				float w =2 -3 *mw.b2i(k >0); /* 2Z -X -Y */
 				M[j *W +(m +2 &-kn |col[r] &kn -1)] +=w; /* pinned roots go to the dump column */
-				M[j *W +m] -=w *(ox +rx[r]);
+				M[j *W +m]    -=w *(ox +rx[r]);
 				M[j *W +m +1] -=w *(oy +ry[r]); /* rx,ry are 0 till pinned */
 			}
-		for (i32 c =0; c <m && rank <R; c++) {
+		for (i32 c =0; c <m && rank <R; c++) { /* <NR># this section is kinda uhehheheh*/
 			i32 best =rank;
 			for (i32 r =rank +1; r <R; r++)
 				best =Math.Abs(M[r *W +c]) >Math.Abs(M[best *W +c]) ?r :best;
@@ -563,7 +565,6 @@ static unsafe class Day07 {
 			$"Part 2: {pos("X")}");
 	}
 }
-
 ```
 </details>
 
