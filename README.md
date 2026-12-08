@@ -601,8 +601,8 @@ static unsafe class Day08 {
 	/* letter at 0-based position p: walk back through the step that wrote it until p lands inside the seed */
 
 	/* hardcoded puzzle inputs */
-	const string seed ="hgvrmpqj";	/* <NR># dont include puzzle inputs in github */
-	const i32 plen = 16, start = 1557;
+	const string seed =/* Seed for puzzel*/;	/* <NR># dont include puzzle inputs in github */
+	const i32 plen = /* length for puzzle pword */, start = /* start index for pword*/;
 	const i64 shift =100000000000000;
 	static char at(i64 p) {
 		i32 sl =seed.Length; /* seed.Length can only be calculated at runtime ;-; */
