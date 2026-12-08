@@ -34,7 +34,7 @@ Requires .NET 8 or newer, with `AllowUnsafeBlocks` enabled in the `.csproj`:
 </PropertyGroup>
 ```
 
-All solutions use these type names:
+All solutions use these type aliases:
 
 ```csharp
 using u8 = byte;
