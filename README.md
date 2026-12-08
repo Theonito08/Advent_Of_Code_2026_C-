@@ -528,10 +528,61 @@ static unsafe class Day07 {
 [Puzzle](https://adventofcode.com/2026/day/8) · Word Pass: generate a mountain pass password from a short seed that is stretched into a huge string.
 
 Part 1: read a length of password from a repeated seed, at a start and length given.
+
 Part 2: same password, but the password start is increased by 100000000000000, which is WAYY to simply build the string out to.
 
 <details>
 <summary>Show code</summary>
+	
+```csharp
+using System;
+using System.IO;
+using System.Runtime.CompilerServices;
+
+using u8 = byte;
+using u16 = System.UInt16;
+using u32 = System.UInt32;
+using u64 = System.UInt64;
+using i8 = sbyte;
+using i16 = System.Int16;
+using i32 = System.Int32;
+using i64 = System.Int64;
+
+static unsafe class Day08 {
+	/* letter at 0-based position p: walk back through the step that wrote it until p lands inside the seed */
+
+	/* hardcoded puzzle inputs */
+	const string seed ="hgvrmpqj";	/* <NR># dont include puzzle inputs in github */
+	const i32 plen = 16, start = 1557;
+	const i64 shift =100000000000000;
+	static char at(i64 p) {
+		i32 sl =seed.Length; /* seed.Length can only be calculated at runtime ;-; */
+
+		while (p >=sl) {
+			i64 t =p -sl, n =(i64)((Math.Sqrt(8.0 *t +1) -1) /2); /* n(n+1)/2 <= t: first guess */
+			while (n *(n +1) /2 <=t) n++; /* smallest n with sl +n(n+1)/2 >p, i.e. the step that wrote p */
+			while (n >1 && (n -1) *n /2 >t) n--;
+			p =2 *n -2 -(t -(n -1) *n /2); /* offset i in step n reads letter 2n-2-i */
+		}
+		return seed[(i32)p];
+	}
+
+
+	static void Main() {
+		Span<char> //:
+			part_1 =stackalloc char[plen],
+			part_2 =stackalloc char[plen];
+
+		for (i32 i =0; i <plen; i++) {
+			part_1[i] =at(start -1 +i);
+			part_2[i] =at(shift +start -1 +i);
+		}
+		Console.WriteLine
+			($"Part 1: {new string(part_1)}\n"+
+			$"Part 2: {new string(part_2)}");
+	}
+}
+```
 
 </details>
 
