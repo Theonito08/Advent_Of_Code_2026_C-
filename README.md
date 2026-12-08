@@ -18,7 +18,7 @@ Expect `unsafe` code and very dense formatting.
 | [Day 5](#day-5) | ⭐⭐ |
 | [Day 6](#day-6) | ⭐⭐ |
 | [Day 7](#day-7) | ⭐⭐ |
-| Day 8 | todo |
+| [Day 8](#day-8) | ⭐⭐ |
 | Day 9 | todo |
 | Day 10 | todo |
 | Day 11 | todo |
@@ -517,6 +517,22 @@ static unsafe class Day07 {
 	}
 }
 ```
+</details>
+
+[↑ Back to index](#index)
+
+---
+
+## Day 8
+
+[Puzzle](https://adventofcode.com/2026/day/8) · Word Pass: generate a mountain pass password from a short seed that is stretched into a huge string.
+
+Part 1: read a length of password from a repeated seed, at a start and length given.
+Part 2: same password, but the password start is increased by 100000000000000, which is WAYY to simply build the string out to.
+
+<details>
+<summary>Show code</summary>
+
 </details>
 
 [↑ Back to index](#index)
