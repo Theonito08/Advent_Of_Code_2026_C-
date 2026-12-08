@@ -33,6 +33,20 @@ Requires .NET 8 or newer, with `AllowUnsafeBlocks` enabled in the `.csproj`:
   <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 </PropertyGroup>
 ```
+
+All solutions use these type names:
+
+```csharp
+using u8 = byte;
+using u16 = System.UInt16;
+using u32 = System.UInt32;
+using u64 = System.UInt64;
+using i8 = sbyte;
+using i16 = System.Int16;
+using i32 = System.Int32;
+using i64 = System.Int64;
+using pl = nuint;
+```
 ---
 
 ## Day 1
@@ -50,15 +64,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
-
-using u8 = byte;
-using u16 = System.UInt16;
-using u32 = System.UInt32;
-using u64 = System.UInt64;
-using i8 = sbyte;
-using i16 = System.Int16;
-using i32 = System.Int32;
-using i64 = System.Int64;
 
 static class mw {
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -124,14 +129,6 @@ static unsafe class Day01 {
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices.Marshalling;
-using u8 = byte;
-using u16 = System.UInt16;
-using u32 = System.UInt32;
-using u64 = System.UInt64;
-using i8 = sbyte;
-using i16 = System.Int16;
-using i32 = System.Int32;
-using i64 = System.Int64;
 
 unsafe readonly struct bitmap(u64 *w) {
 	public bool this[u32 i] {// bitmap over a call-prov stackalloc u64
@@ -242,15 +239,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
-
-using u8 = byte;
-using u16 = System.UInt16;
-using u32 = System.UInt32;
-using u64 = System.UInt64;
-using i8 = sbyte;
-using i16 = System.Int16;
-using i32 = System.Int32;
-using i64 = System.Int64;
 
 static class mw {
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -405,16 +393,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-
-using u8 = byte;
-using u16 = System.UInt16;
-using u32 = System.UInt32;
-using u64 = System.UInt64;
-using i8 = sbyte;
-using i16 = System.Int16;
-using i32 = System.Int32;
-using i64 = System.Int64;
-using pl = nuint;
 
 static class mw {
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -587,15 +565,6 @@ Part 2: same password, but the password start is increased by 100000000000000, w
 using System;
 using System.IO;
 using System.Runtime.CompilerServices;
-
-using u8 = byte;
-using u16 = System.UInt16;
-using u32 = System.UInt32;
-using u64 = System.UInt64;
-using i8 = sbyte;
-using i16 = System.Int16;
-using i32 = System.Int32;
-using i64 = System.Int64;
 
 static unsafe class Day08 {
 	/* letter at 0-based position p: walk back through the step that wrote it until p lands inside the seed */
