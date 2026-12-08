@@ -529,7 +529,7 @@ static unsafe class Day07 {
 
 Part 1: read a length of password from a repeated seed, at a start and length given.
 
-Part 2: same password, but the password start is increased by 100000000000000, which is WAYY to simply build the string out to.
+Part 2: same password, but the password start is increased by 100000000000000, which is WAYY to big to simply build the string out.
 
 <details>
 <summary>Show code</summary>
